@@ -1,0 +1,15 @@
+{
+  "name": "adegram-world-tv-final",
+  "version": "2.0.0",
+  "description": "Adegram World TV Final - Watch Live TV Worldwide by Adegram Studio",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "express": "4.19.2"
+  },
+  "engines": {
+    "node": "18.x"
+  }
+}
