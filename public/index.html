@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Adegram World TV — Watch Live TV Worldwide</title>
+<script src="https://cdn.jsdelivr.net/npm/hls.js@latest"></script>
+<style>
+:root{--bg:#070716;--card:#12122e;--card2:#1a1a3f;--red:#ef4444;--purple:#7c3aed;--green:#00e676;--muted:#9aa0b8}
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',Arial,sans-serif}
+body{background:var(--bg);color:#fff;min-height:100vh}
+header{position:sticky;top:0;z-index:50;backdrop-filter:blur(18px);background:rgba(7,7,22,.88);border-bottom:1px solid rgba(255,255,255,.09);padding:12px 16px;display:flex;justify-content:space-between;align-items:center}
+.logo{display:flex;align-items:center;gap:12px}
+.logoIcon{width:54px;height:54px;border-radius:18px;background:linear-gradient(135deg,var(--red),var(--purple),#f97316);display:flex;align-items:center;justify-content:center;font-size:30px}
+.logo b{font-size:21px;line-height:1.1}.logo b span{background:linear-gradient(90deg,var(--red),#f97316);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.logo small{color:var(--muted);font-size:11px}
+.live{background:linear-gradient(90deg,#ef4444,#f97316);padding:7px 13px;border-radius:20px;font-size:12px;font-weight:800;display:flex;gap:6px;align-items:center}
+.dot{width:8px;height:8px;background:#fff;border-radius:50%;animation:blink 1s infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.2}}
+.wrap{max-width:1250px;margin:auto;padding:16px;padding-bottom:40px}
+.hero{border-radius:28px;padding:24px;background:linear-gradient(135deg,#7f1d1d 0%,#1e1b4b 35%,#064e3b 70%,#831843 100%);border:1px solid rgba(255,255,255,.18)}
+.hero h1{font-size:34px;line-height:1.05}.hero h1 span{color:#ff6b6b}
+.hero p{color:#e2e8f0;margin-top:10px;line-height:1.6;max-width:650px;font-size:14px}
+.stats{display:flex;gap:8px;margin-top:15px;flex-wrap:wrap}
+.stat{background:rgba(0,0,0,.4);padding:8px 14px;border-radius:20px;font-size:12px;font-weight:700;border:1px solid rgba(255,255,255,.12)}
+.search{display:flex;gap:8px;margin-top:16px}
+.search input{flex:1;padding:15px 16px;border-radius:16px;border:1px solid rgba(255,255,255,.2);background:rgba(0,0,0,.45);color:#fff;font-size:15px;outline:none}
+.search button{padding:15px 20px;border-radius:16px;border:none;background:var(--red);color:#fff;font-weight:800;cursor:pointer}
+.filters{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+.filters select{flex:1;min-width:155px;padding:12px;border-radius:14px;border:1px solid rgba(255,255,255,.15);background:#0b0b22;color:#fff}
+.genres{display:flex;gap:10px;margin:18px 0;overflow-x:auto;padding-bottom:6px}
+.genres button{flex:none;padding:12px 16px;border-radius:20px;border:1px solid rgba(255,255,255,.12);background:var(--card);color:#fff;cursor:pointer;font-weight:700}
+.genres button.active{background:linear-gradient(90deg,var(--red),var(--purple));border:none}
+.tabs{display:flex;gap:8px;margin:10px 0;flex-wrap:wrap}
+.tabs button{padding:11px 18px;border-radius:20px;border:1px solid rgba(255,255,255,.12);background:var(--card);color:#fff;cursor:pointer;font-weight:700}
+.tabs button.active{background:#fff;color:#000}
+.playerCard{background:#000;border-radius:24px;overflow:hidden;border:1px solid rgba(255,255,255,.12);margin-top:16px}
+#video{width:100%;height:440px;background:#000;display:block}
+.playerInfo{padding:14px 16px;display:flex;gap:12px;align-items:center;background:linear-gradient(90deg,#12122e,#1a1a3f)}
+.playerInfo img{width:54px;height:54px;border-radius:14px;background:#fff;object-fit:contain;padding:4px;flex:none}
+.playerInfo b{font-size:16px;display:block}.playerInfo small{color:var(--muted)}
+.controls{display:flex;gap:8px;padding:12px 16px;flex-wrap:wrap;background:#0b0b22}
+.controls button{flex:1;min-width:110px;padding:12px;border-radius:12px;border:none;background:#22224a;color:#fff;font-weight:700;cursor:pointer}
+.controls button.red{background:var(--red)}
+.sectionHead{display:flex;justify-content:space-between;align-items:center;margin:18px 0 12px}
+.sectionHead h2{font-size:19px}.sectionHead span{color:var(--muted);font-size:12px}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.card2{background:linear-gradient(180deg,var(--card2),var(--card));border:1px solid rgba(255,255,255,.09);border-radius:22px;padding:14px;cursor:pointer;text-align:center;position:relative}
+.card2:hover{transform:translateY(-4px);border-color:var(--red)}
+.card2.active{border-color:var(--red);background:linear-gradient(180deg,#3a1212,#12122e)}
+.card2 img{width:100%;height:72px;object-fit:contain;background:#fff;border-radius:14px;padding:8px}
+.card2 b{font-size:14px;display:block;margin:10px 0 4px}.card2 small{color:var(--muted);font-size:11px}
+.playBtnSmall{margin-top:10px;background:var(--red);color:#fff;padding:8px;border-radius:20px;font-size:12px;font-weight:800}
+.liveBadge{position:absolute;top:10px;right:10px;background:#ef4444;color:#fff;font-size:10px;padding:3px 8px;border-radius:20px;font-weight:800}
+.empty{grid-column:1/-1;text-align:center;padding:44px;color:var(--muted);background:var(--card);border-radius:22px}
+#loading{text-align:center;padding:26px;color:var(--muted)}
+footer{text-align:center;color:#5b5b7a;font-size:12px;padding:16px}
+@media(max-width:850px){.grid{grid-template-columns:1fr 1fr}.hero h1{font-size:27px}#video{height:250px}}
+@media(max-width:480px){.grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header>
+<div class="logo"><div class="logoIcon">📺</div><div><b>Adegram <span>World TV</span></b><br><small>by Adegram Studio • CEO Abdulrazaq • Watch Worldwide</small></div></div>
+<div class="live"><span class="dot"></span> LIVE • FREE</div>
+</header>
+<div class="wrap">
+<div class="hero">
+<h1>Watch Live TV<br>All Over The World <span>🌍📺</span></h1>
+<p>Now powered by TV API — 30,000+ channels for world. Naija, News, Sports, Movies, Kids, Music — all free, no login. Just press play.</p>
+<div class="stats"><span class="stat">🌍 30,000+ Channels in API</span><span class="stat">📺 100+ Shown At Once</span><span class="stat">❤️ Favourites Saved</span><span class="stat">⛶ Full Screen</span><span class="stat">🔥 100% Free</span></div>
+<div class="search"><input id="searchInput" placeholder="🔍 Search channel... e.g Arise, BBC, NTA, Al Jazeera, CNN" oninput="searchChannel()"><button onclick="searchChannel()">Search</button></div>
+<div class="filters">
+<select id="countrySelect" onchange="filterByCountry()">
+<option value="">🌍 All Countries</option><option value="NG">🇳🇬 Nigeria</option><option value="GH">🇬🇭 Ghana</option><option value="ZA">🇿🇦 South Africa</option><option value="US">🇺🇸 USA</option><option value="GB">🇬🇧 UK</option><option value="FR">🇫🇷 France</option><option value="DE">🇩🇪 Germany</option><option value="IN">🇮🇳 India</option><option value="QA">🇶🇦 Qatar</option><option value="INT">🌍 International</option>
+</select>
+<select id="limitSelect" onchange="changeLimit()">
+<option value="100">Show 100 Channels</option><option value="200">Show 200 Channels</option><option value="50">Show 50 Channels</option>
+</select>
+<button onclick="loadAll()" style="padding:12px 18px;border-radius:14px;background:#00e676;color:#000;font-weight:800;cursor:pointer;border:none">Show All</button>
+</div>
+</div>
+<div class="genres" id="genreBar"></div>
+<div class="tabs" id="tabs"></div>
+<div class="playerCard">
+<video id="video" controls playsinline autoplay></video>
+<div class="playerInfo"><img id="pImg" src="https://cdn-icons-png.flaticon.com/512/7296/7296402.png"><div><b id="pName">Pick a channel to watch</b><small id="pMeta">Adegram World TV • Free • By Adegram Studio</small></div></div>
+<div class="controls">
+<button onclick="prevChannel()">⏮️ Prev</button>
+<button onclick="togglePlay()">⏯️ Play / Pause</button>
+<button onclick="toggleFullscreen()">⛶ Full Screen</button>
+<button class="red" onclick="toggleFav()">❤️ Favourite</button>
+<button onclick="shareChannel()">🔗 Share</button>
+</div>
+<p id="channelDesc" style="padding:0 16px 14px;color:#9aa0b8;font-size:13px;background:#0b0b22">Click any channel below to start watching. Powered by IPTV-org TV API. If one channel no work, try another.</p>
+</div>
+<div class="sectionHead"><h2 id="sectionText">📺 Top Channels From API</h2><span id="countText"></span></div>
+<div id="loading">Loading 100+ channels from TV API...</div>
+<div class="grid" id="channelGrid"></div>
+<footer>© 2026 Adegram Studio • Adegram World TV • Powered by IPTV-org API • Made in Nigeria, For The World 🌍</footer>
+</div>
+<script>
+const FALLBACK=[
+{name:"Arise News",country:"NG",countryName:"Nigeria",cat:"News",logo:"https://upload.wikimedia.org/wikipedia/en/0/0e/Arise_News_logo.png",url:"https://d2q2y2d7b5j6.cloudfront.net/live/arise-news.m3u8",desc:"Nigeria's international news channel"},
+{name:"NTA - Nigerian TV",country:"NG",countryName:"Nigeria",cat:"Naija",logo:"https://upload.wikimedia.org/wikipedia/commons/9/9a/NTA_logo.png",url:"https://cdn.klowdtv.net/803B48A/nta.m3u8",desc:"Nigerian Television Authority"},
+{name:"Channels TV",country:"NG",countryName:"Nigeria",cat:"News",logo:"https://upload.wikimedia.org/wikipedia/en/5/5f/Channels_TV_logo.png",url:"https://cdn.klowdtv.net/803B48A/channelstv.m3u8",desc:"Channels Television Nigeria"},
+{name:"Al Jazeera English",country:"QA",countryName:"Qatar",cat:"News",logo:"https://upload.wikimedia.org/wikipedia/en/f/f2/Al_Jazeera_English_logo.png",url:"https://live-hls-web-aje.getaj.net/AJE/index.m3u8",desc:"Al Jazeera - World News 24/7"},
+{name:"BBC News",country:"GB",countryName:"UK",cat:"News",logo:"https://upload.wikimedia.org/wikipedia/commons/6/62/BBC_News_2019.svg",url:"https://vs-hls-push-ww-live.akamaized.net/x=4/i=urn:bbc:pips:service:bbc_news24/pc_hd_abr_v2.m3u8",desc:"BBC World News"},
+{name:"France 24 English",country:"FR",countryName:"France",cat:"News",logo:"https://upload.wikimedia.org/wikipedia/commons/8/8a/France24.png",url:"https://cdn.klowdtv.net/803B48A/france24-en.m3u8",desc:"France 24 English News"},
+{name:"DW English",country:"DE",countryName:"Germany",cat:"News",logo:"https://upload.wikimedia.org/wikipedia/commons/7/75/DW_logo.png",url:"https://dwamdstream104.akamaized.net/hls/live/2015530/dwstream104/index.m3u8",desc:"Deutsche Welle News"},
+{name:"Sky News",country:"GB",countryName:"UK",cat:"News",logo:"https://upload.wikimedia.org/wikipedia/commons/5/5d/Sky_News_logo.png",url:"https://skynews-live-llnw.hls.akamaized.net/hls/live/202274/skynews/skynews.m3u8",desc:"Sky News UK Live"},
+{name:"NASA TV",country:"US",countryName:"USA",cat:"Documentary",logo:"https://upload.wikimedia.org/wikipedia/commons/e/e5/NASA_logo.svg",url:"https://ntv1.akamaized.net/hls/live/201407/nasatv-public/master.m3u8",desc:"NASA Live - Space"},
+{name:"Red Bull TV",country:"INT",countryName:"World",cat:"Sports",logo:"https://upload.wikimedia.org/wikipedia/commons/0/0d/Red_Bull_TV_logo.png",url:"https://rbmn-live.akamaized.net/hls/live/590964/BoRB-AT/master.m3u8",desc:"Extreme Sports + Music"},
+{name:"Bloomberg TV",country:"US",countryName:"USA",cat:"News",logo:"https://upload.wikimedia.org/wikipedia/commons/7/7e/Bloomberg_TV_logo.png",url:"https://bloomberg-bloomberg-1-eu.samsung.wurl.com/manifest.m3u8",desc:"Bloomberg Business News"},
+{name:"Euronews",country:"FR",countryName:"France",cat:"News",logo:"https://upload.wikimedia.org/wikipedia/commons/5/5e/Euronews_logo.png",url:"https://euronews-euronews-english-eu.samsung.wurl.com/manifest.m3u8",desc:"Euronews Europe"},
+];
+let ALL_CHANNELS=[...FALLBACK];
+let currentCat="All",currentCountry="",currentIndex=-1,currentLimit=100;
+let favourites=JSON.parse(localStorage.getItem('adegram_tv_favs')||'[]');
+let video=document.getElementById('video'); let hls=null;
+const CATS=["All","Naija","News","Sports","Movies","Kids","Music","Documentary","Favourites","API Channels"];
+const GENRES=[{n:"All",v:"All",e:"📺"},{n:"Naija",v:"Naija",e:"🇳🇬"},{n:"News",v:"News",e:"📰"},{n:"Sports",v:"Sports",e:"⚽"},{n:"Movies",v:"Movies",e:"🎬"},{n:"Kids",v:"Kids",e:"👶"},{n:"Music",v:"Music",e:"🎵"},{n:"Documentary",v:"Documentary",e:"📚"},{n:"API",v:"API Channels",e:"🌐"}];
+async function loadFromAPI(){
+  document.getElementById('loading').innerText="Loading 100+ channels from TV API... Please wait";
+  document.getElementById('loading').style.display='block';
+  try{
+    let [chRes,stRes]=await Promise.all([fetch('https://iptv-org.github.io/api/channels.json'),fetch('https://iptv-org.github.io/api/streams.json')]);
+    let channels=await chRes.json(); let streams=await stRes.json();
+    let streamMap={}; streams.forEach(s=>{ if(s.channel && s.url && !streamMap[s.channel]) streamMap[s.channel]=s.url; });
+    let apiChannels=[]; let priority=["NG","GH","ZA","US","GB","FR","DE","IN","QA"];
+    let sorted=channels.sort((a,b)=>{ let aP=priority.includes(a.country)?0:1; let bP=priority.includes(b.country)?0:1; return aP-bP; });
+    for(let c of sorted){
+      if(apiChannels.length>=500) break;
+      let url=streamMap[c.id]; if(!url || !url.startsWith('http')) continue;
+      if(c.categories && c.categories.includes('xxx')) continue;
+      let cat="News"; if(c.categories && c.categories.length>0){ let cats=c.categories.join(' ').toLowerCase(); if(cats.includes('news')) cat="News"; else if(cats.includes('sport')) cat="Sports"; else if(cats.includes('movie')) cat="Movies"; else if(cats.includes('kids')||cats.includes('animation')) cat="Kids"; else if(cats.includes('music')) cat="Music"; else if(cats.includes('documentary')) cat="Documentary"; else if(cats.includes('general')||cats.includes('entertainment')) cat="Naija"; else cat="News"; }
+      let countryName=c.country||"INT"; if(c.country==="NG") countryName="Nigeria"; else if(c.country==="GH") countryName="Ghana"; else if(c.country==="US") countryName="USA"; else if(c.country==="GB") countryName="UK";
+      apiChannels.push({name:c.name||"TV Channel",country:c.country||"INT",countryName:countryName,cat:cat,logo:c.logo||"https://cdn-icons-png.flaticon.com/512/7296/7296402.png",url:url,desc:(c.name||"TV")+" • "+countryName+" • From TV API • Category: "+cat,fromAPI:true});
+    }
+    ALL_CHANNELS=[...FALLBACK,...apiChannels]; renderChannels();
+  }catch(e){ ALL_CHANNELS=[...FALLBACK]; renderChannels(); }
+}
+function renderGenreBar(){ document.getElementById('genreBar').innerHTML=GENRES.map(g=>`<button class="${currentCat===g.v?'active':''}" onclick="setCat('${g.v}')">${g.e} ${g.n}</button>`).join(''); }
+function renderTabs(){ document.getElementById('tabs').innerHTML=CATS.map(c=>`<button class="${c===currentCat?'active':''}" onclick="setCat('${c}')">${c==='All'?'📺 All':c==='Favourites'?'❤️ Favourites':c==='API Channels'?'🌐 API Channels':c}</button>`).join(''); }
+function getFiltered(){
+  let list=ALL_CHANNELS;
+  if(currentCat==="Favourites") list=favourites;
+  else if(currentCat==="API Channels") list=ALL_CHANNELS.filter(c=>c.fromAPI);
+  else if(currentCat!=="All") list=list.filter(c=>c.cat===currentCat);
+  if(currentCountry) list=list.filter(c=>c.country===currentCountry);
+  let q=document.getElementById('searchInput').value.trim().toLowerCase();
+  if(q) list=list.filter(c=>c.name.toLowerCase().includes(q)||(c.countryName||"").toLowerCase().includes(q));
+  return list.slice(0,currentLimit);
+}
+function renderChannels(){
+  renderGenreBar(); renderTabs();
+  let list=getFiltered(); let grid=document.getElementById('channelGrid'); document.getElementById('loading').style.display='none';
+  document.getElementById('sectionText').innerText=currentCat==="All"?"📺 All Channels — Showing "+list.length+" of "+ALL_CHANNELS.length+" Total":"📺 "+currentCat+" — "+list.length+" channels";
+  document.getElementById('countText').innerText="Total in API: "+ALL_CHANNELS.length;
+  if(list.length===0){ grid.innerHTML="<div class='empty'>😔 No channel found.<br>Try another search. API dey still load, wait small.</div>"; return; }
+  grid.innerHTML=list.map(c=>{ let idx=ALL_CHANNELS.indexOf(c); return `<div class="card2 ${idx===currentIndex?'active':''}" onclick="playChannel(${idx})"><div class="liveBadge">● LIVE</div><img src="${c.logo}" onerror="this.src='https://cdn-icons-png.flaticon.com/512/7296/7296402.png'"><b>${escapeHtml(c.name)}</b><br><small>📍 ${escapeHtml(c.countryName||c.country)} • ${c.cat} ${c.fromAPI?'• API':''}</small><div class="playBtnSmall">▶️ WATCH NOW</div></div>`; }).join('');
+}
+function escapeHtml(t){ return (t||'').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+function setCat(c){ currentCat=c; renderChannels(); }
+function filterByCountry(){ currentCountry=document.getElementById('countrySelect').value; renderChannels(); }
+function loadAll(){ currentCat="All"; currentCountry=""; document.getElementById('countrySelect').value=""; renderChannels(); }
+function changeLimit(){ currentLimit=parseInt(document.getElementById('limitSelect').value); renderChannels(); }
+function searchChannel(){ renderChannels(); }
+function playChannel(idx){
+  currentIndex=idx; let c=ALL_CHANNELS[idx];
+  document.getElementById('pName').innerText=c.name;
+  document.getElementById('pMeta').innerText=(c.countryName||c.country)+" • "+c.cat+" • Adegram World TV";
+  document.getElementById('pImg').src=c.logo; document.getElementById('channelDesc').innerText=c.desc; document.title=c.name+" - Adegram World TV";
+  if(hls){ hls.destroy(); hls=null; }
+  if(Hls.isSupported()){
+    hls=new Hls(); hls.loadSource(c.url); hls.attachMedia(video);
+    hls.on(Hls.Events.MANIFEST_PARSED, ()=>video.play().catch(()=>{}));
+    hls.on(Hls.Events.ERROR,(e,d)=>{ if(d.fatal) document.getElementById('channelDesc').innerText="This channel no work now, try another one."; });
+  } else if(video.canPlayType('application/vnd.apple.mpegurl')){ video.src=c.url; video.play().catch(()=>{}); }
+  renderChannels(); localStorage.setItem('adegram_tv_last', JSON.stringify(c)); window.scrollTo({top:0,behavior:'smooth'});
+}
+function togglePlay(){ if(video.paused) video.play(); else video.pause(); }
+function toggleFullscreen(){ if(video.requestFullscreen) video.requestFullscreen(); else if(video.webkitEnterFullscreen) video.webkitEnterFullscreen(); }
+function prevChannel(){ if(currentIndex>0) playChannel(currentIndex-1); }
+function toggleFav(){
+  if(currentIndex<0) return alert("Pick a channel first");
+  let c=ALL_CHANNELS[currentIndex]; let ex=favourites.find(f=>f.name===c.name && f.url===c.url);
+  if(ex){ favourites=favourites.filter(f=>!(f.name===c.name && f.url===c.url)); alert("Removed from favourites"); } else { favourites.push(c); alert("❤️ Added to Favourites!"); }
+  localStorage.setItem('adegram_tv_favs', JSON.stringify(favourites)); renderChannels();
+}
+function shareChannel(){
+  let c=currentIndex>=0?ALL_CHANNELS[currentIndex]:null;
+  let text=c?`Watch ${c.name} LIVE free on Adegram World TV 📺 ${location.href}`:`Watch Live TV free on Adegram World TV 📺 ${location.href}`;
+  if(navigator.share){ navigator.share({title:'Adegram World TV', text:text, url:location.href}); }
+  else { navigator.clipboard.writeText(location.href); alert("Link copied! Share for WhatsApp: "+location.href); }
+}
+renderChannels(); loadFromAPI();
+</script>
+</body>
+  </html>
